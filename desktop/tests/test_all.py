@@ -93,6 +93,11 @@ class Library(Base):
     def test_edit_library_makes_copy(self):
         q = app.queries("", "iLEAPP")["rows"][0]; n = app.save_query(id=q["id"], title="mine", body="select 1 from x"); self.assertNotEqual(n, q["id"])
         leapp.install(app.S, leapp.load_bundled(app.ROOT / "data/library.json.gz")); self.assertEqual(app.query(n)["title"], "mine")
+    def test_feed_ignores_attached_pictures(self):
+        x = b'''<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Real title</title><link>https://e.com/1</link>
+<content:encoded>&lt;p&gt;Real text&lt;/p&gt;</content:encoded><media:title>pic</media:title><media:content url="https://e.com/a.jpg"><media:title>author name</media:title></media:content></item></channel></rss>'''
+        self.assertEqual([(i["title"], i["content"]) for i in app.feeds.parse_feed(x)[1]], [("Real title", "Real text")])
+
     def test_backup_roundtrip(self):
         app.save_pin(title="P", url="example.com/x"); app.save_note(title="N", body="B"); b = json.loads(json.dumps(app.backup()))
         self.assertEqual(app.restore(b), 0); app.delete("pin", app.pins()[0]["id"]); self.assertEqual(app.restore(b), 1)

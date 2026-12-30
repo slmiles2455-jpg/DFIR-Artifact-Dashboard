@@ -160,6 +160,8 @@ def parse_feed(data):
     def kids(e):
         d = {}
         for c in e:
+            if "/mrss" in c.tag:  # pictures attached to a post also have a "content" and a "title"
+                continue
             n = c.tag.split("}")[-1].lower()
             if n == "encoded" and "content" in c.tag:
                 n = "content"

@@ -57,7 +57,7 @@ def main():
         ids[c["name"]] = db.run("insert into sources(name,url,feeds,pattern,focus) values(?,?,?,?,?)", c["name"], c["url"], json.dumps(c.get("feeds") or []), c.get("pattern", ""), c.get("focus", ""))
     kept = [a for a in old["articles"] if a["s"] in names]
     for a in kept:  # known posts are marked complete, so they are not downloaded again
-        db.run("insert or ignore into articles(source_id,url,title,published,content,full) values(?,?,?,?,'',1)", ids[a["s"]], a["u"], a["t"], a.get("d"))
+        db.run("insert or ignore into articles(source_id,url,title,published,content,full) values(?,?,?,?,?,1)", ids[a["s"]], a["u"], a["t"], a.get("d"), a["x"])
     archived = set(old["archived"]) & names
 
     def one(c):
@@ -76,9 +76,12 @@ def main():
         time.sleep(3)
         print("Out of time:", ", ".join(c["name"] for c, t in zip(todo, threads) if t.is_alive()), flush=True)
 
-    have, now = {a["u"] for a in kept}, datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    have, now = {a["u"]: a for a in kept}, datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for r in db.all("select a.*, s.name source from articles a join sources s on s.id=a.source_id"):
-        if r["url"] not in have:
+        a = have.get(r["url"])
+        if a and len(a["x"]) < 100 and len(r["content"]) > len(a["x"]):  # the blog has more text than was saved before
+            a.update(x=excerpt(r["content"]), k=terms(r["title"], r["content"]))
+        if not a:
             kept.append({"t": r["title"], "u": r["url"], "d": r["published"], "s": r["source"], "a": now, "x": excerpt(r["content"]), "k": terms(r["title"], r["content"])})
     stat = {}
     for c in conf:
