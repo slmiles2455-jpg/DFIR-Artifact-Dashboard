@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ForensicDesk: a local desk for digital forensics. Start with:  python app.py
+"""DFIR Artifact Dashboard, desktop version: a local desk for digital forensics. Start with:  python app.py
 Needs Python 3.9+ and nothing else. Listens on 127.0.0.1 only."""
 import atexit, base64, json, os, secrets, shutil, subprocess, sys, threading, time, traceback, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -46,6 +46,7 @@ def setup():
         for t, tags, body, notes in seed.QUERIES:
             save_query(title=t, tags=tags, body=body, notes=notes, platform="SQLite", origin="starter")
         S.meta("seeded", 1)
+        S.meta("changed", 0)
     if not S.meta("links_2"):
         for cat, rows in seed.LINKS_2.items():
             for t, u, about in rows:
@@ -66,7 +67,7 @@ def home():
                 notes=S.all("select id,title,updated from notes order by updated desc limit 6"),
                 queries=S.all("select id,title,platform from queries where origin='mine' order by updated desc limit 6"),
                 counts={t: S.one("select count(*) n from " + t)["n"] for t in ("articles", "pins", "notes", "queries", "artifacts", "sources")},
-                last_refresh=S.meta("last_refresh"), library=S.meta("library"), data=str(st.HOME))
+                last_refresh=S.meta("last_refresh"), backed=S.meta("backed") or 0, changed=S.meta("changed") or 0, library=S.meta("library"), data=str(st.HOME))
 
 
 @api
@@ -138,6 +139,12 @@ def job():
 
 
 # ---------- pins, notes, queries, links
+def touched():
+    """Remembers when something first changed after the last backup."""
+    if not S.meta("changed"):
+        S.meta("changed", time.time())
+
+
 def _save(table, kind, id, fields, body):
     fields["updated"] = time.time()
     if id:
@@ -146,6 +153,7 @@ def _save(table, kind, id, fields, body):
         fields["created"] = fields["updated"]
         id = S.run("insert into %s(%s) values(%s)" % (table, ",".join(fields), ",".join("?" * len(fields))), *fields.values())
     S.index(kind, id, fields["title"], body, fields.get("tags", ""))
+    touched()
     return id
 
 
@@ -417,6 +425,7 @@ def _save_report(id, title, d):
     else:
         id = S.run("insert into reports(title,data,created,updated) values(?,?,?,?)", title, body, now, now)
     S.index("report", id, title, "\n".join([*map(str, d["text"].values()), d["facts"]["file"], d["facts"]["sql"]]))
+    touched()
     return id
 
 
@@ -492,17 +501,23 @@ def hash_path(path):
 # ---------- backup
 @api
 def backup():
-    return dict(app="ForensicDesk", version=1, made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), pins=pins(), notes=notes(), links=links(),
+    return dict(app="DFIR Artifact Dashboard", version=1, made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), pins=pins(), notes=notes(), links=links(),
                 queries=S.all("select * from queries where origin='mine'"),
                 reports=S.all("select title,data from reports"),
                 sources=S.all("select name,url,feeds,pattern,focus,enabled from sources"))
 
 
 @api
+def backed_up():
+    S.meta("backed", time.time())
+    S.meta("changed", 0)
+
+
+@api
 def restore(data):
     """Adds what is missing. Never overwrites or deletes."""
     if not isinstance(data, dict) or data.get("app") not in ("ForensicDesk", "DFIR Artifact Dashboard"):
-        raise Bad("That isn't a ForensicDesk backup.")
+        raise Bad("That isn't a backup from this app.")
     n = 0
     for table, key, save, cols in (("pins", ("title", "url", "body"), save_pin, ("title", "url", "tags", "body")),
                                    ("notes", ("title", "body"), save_note, ("title", "tags", "body")),
@@ -511,9 +526,11 @@ def restore(data):
         for row in data.get(table, []):
             if not S.one("select 1 from %s where %s" % (table, " and ".join(k + "=?" for k in key)), *[row.get(k, "") for k in key]):
                 save(**{c: str(row.get(c) or "") for c in cols}); n += 1
+    have = [(r["title"], json.loads(r["data"])) for r in S.all("select title,data from reports")]
     for r in data.get("reports", []):
-        if not S.one("select 1 from reports where title=? and data=?", r["title"], r["data"]):
-            _save_report(None, r["title"], json.loads(r["data"])); n += 1
+        d = json.loads(r["data"])  # compared by meaning: the web version writes the same report with different spacing
+        if (r["title"], d) not in have:
+            _save_report(None, r["title"], d); n += 1
     for r in data.get("sources", []):
         if not S.one("select 1 from sources where url=?", r["url"]):
             S.run("insert into sources(name,url,feeds,pattern,focus,enabled) values(?,?,?,?,?,?)", r["name"], web(r["url"]), r.get("feeds") or "[]", r.get("pattern") or "", r.get("focus") or "", int(r.get("enabled", 1))); n += 1
@@ -522,7 +539,7 @@ def restore(data):
 
 # ---------- web server, this computer only
 class Handler(BaseHTTPRequestHandler):
-    server_version, sys_version, protocol_version = "ForensicDesk", "", "HTTP/1.1"
+    server_version, sys_version, protocol_version = "DFIR-Dashboard", "", "HTTP/1.1"
 
     def log_message(self, *a):
         pass
@@ -547,7 +564,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.send(403, b"Forbidden", "text/plain")
         if path == "/ping":
-            return self.send(200, b"forensicdesk", "text/plain")
+            return self.send(200, b"dfir-dashboard", "text/plain")
         if path.startswith(("/doc/", "/report/")):
             if self.headers.get("Sec-Fetch-Site", "none") not in ("none", "same-origin"):
                 return self.send(403, b"Forbidden", "text/plain")
@@ -617,14 +634,16 @@ def main():
     except OSError:
         try:
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url + "ping", timeout=3) as r:
-                running = r.read() == b"forensicdesk"
+                running = r.read(100)
         except OSError:
-            running = False
-        if running:
-            print("ForensicDesk is already running. Opening its window.")
+            running = b""
+        if running == b"forensicdesk":
+            sys.exit("The older ForensicDesk is still running. Close its window first, then start this again.")
+        if running == b"dfir-dashboard":
+            print("Already running. Opening its window.")
             return show(url)
         sys.exit("Port %d is in use by another program. Set FORENSICDESK_PORT to a free port and try again." % PORT)
-    print("Starting ForensicDesk (the first start takes a few seconds)...")
+    print("Starting DFIR Artifact Dashboard (the first start takes a few seconds)...")
     setup()
     for old in Path(sqltool.tempfile.gettempdir()).glob("forensicdesk-*"):  # working copies left by a closed window
         shutil.rmtree(old, ignore_errors=True)

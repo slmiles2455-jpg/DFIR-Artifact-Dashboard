@@ -1,4 +1,4 @@
-"""Run from the ForensicDesk folder:  python -m unittest discover tests"""
+"""Run from the desktop folder:  python -m unittest discover tests"""
 import base64, gzip, hashlib, json, os, plistlib, shutil, sqlite3, struct, sys, tempfile, threading, time, unittest, uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -159,7 +159,7 @@ class Sql(Base):
             self.assertEqual((f["total"], f["unchanged"], f["wal"]["n_main"]), (3, True, 1)); self.assertEqual(f["csv_sha256"], hashlib.sha256(("\ufeff" + app.db_export("s", sql)).encode()).hexdigest())
             app.report_save(i, "My <b>report", {"conclusion": "numbat & co", "facts": "ignored"}); h = app.report_html(i)
             self.assertEqual(app.report_get(i)["data"]["facts"], f); self.assertNotIn("<script", h); self.assertNotIn("<b>report", h); self.assertIn("numbat &amp; co", h); self.assertIn("Not recorded", h); self.assertIn(self.e.hashes["sha256"], h)
-            self.assertEqual(app.search("numbat")["rows"][0]["kind"], "report"); b = app.backup(); self.assertEqual(app.restore(b), 0); app.delete("report", i); self.assertEqual(app.restore(b), 1)
+            self.assertEqual(app.search("numbat")["rows"][0]["kind"], "report"); b = app.backup(); self.assertEqual(app.restore(b), 0); web = [dict(r, data=json.dumps(json.loads(r["data"]), separators=(",", ":"))) for r in b["reports"]]; self.assertEqual(app.restore(dict(b, reports=web)), 0); app.delete("report", i); self.assertEqual(app.restore(b), 1)
             w = self.d / "ev.db-wal"; keep = w.read_bytes(); w.write_bytes(keep + b"x"); self.assertFalse(self.e.verify()["same"]); w.write_bytes(keep)
         finally: del app.SESS["s"]
     def test_not_sqlite(self):

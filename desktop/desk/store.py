@@ -2,7 +2,8 @@
 import json, os, sqlite3, threading, time
 from pathlib import Path
 
-HOME = Path(os.environ.get("FORENSICDESK_HOME") or Path.home() / "ForensicDesk-Data")
+_OLD = Path.home() / "ForensicDesk-Data"  # the app's earlier name. An existing folder keeps being used, so nothing is lost
+HOME = Path(os.environ.get("FORENSICDESK_HOME") or (_OLD if _OLD.is_dir() else Path.home() / "DFIR-Dashboard-Data"))
 KINDS = {"article": 1, "pin": 2, "note": 3, "query": 4, "artifact": 5, "link": 6, "document": 7, "report": 8}
 KIND_NAMES = {v: k for k, v in KINDS.items()}
 SPAN = 10 ** 9

@@ -1,13 +1,13 @@
-# ForensicDesk
+# DFIR Artifact Dashboard, desktop version
 
-A local desk for digital forensics: blog feed and searchable archive, pins, notes, links, SQL workbench, query library, artifact finder, timestamp decoder and small validation tools.
+The Python version, formerly ForensicDesk. Use it for very large databases, UTF-16 databases, full-text blog search, or machines without internet. It has: blog feed and searchable archive, pins, notes, links, SQL workbench, query library, artifact finder, timestamp decoder and small validation tools.
 
 ## Start it
 
 You need Python 3.9 or newer, and nothing else to install.
 
-- **Windows:** double-click `Start ForensicDesk.bat`
-- **Mac:** double-click `Start ForensicDesk.command`. See below for the first time.
+- **Windows:** double-click `Start DFIR Dashboard.bat`
+- **Mac:** double-click `Start DFIR Dashboard.command`. See below for the first time.
 - **Linux:** run `./start.sh`
 
 It opens in its own window through Edge or Chrome. Keep the console window open while you work. Closing it quits the app.
@@ -15,7 +15,7 @@ It opens in its own window through Edge or Chrome. Keep the console window open 
 ### First time on a Mac
 
 1. Install Python from https://www.python.org/downloads/ if you don't have it.
-2. macOS blocks downloaded scripts the first time. Try to open `Start ForensicDesk.command` once, then go to **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**.
+2. macOS blocks downloaded scripts the first time. Try to open `Start DFIR Dashboard.command` once, then go to **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**.
 3. If macOS asks whether Terminal may access a folder, allow it for the folder holding your files. For protected places, add Terminal under **Privacy & Security > Full Disk Access**.
 
 It opens in Chrome or Edge if installed, otherwise in your default browser, such as Safari.
@@ -30,9 +30,11 @@ A source marked "failed" usually means the blog moved or blocks automated reader
 
 ## Where things are
 
-Your data lives in `ForensicDesk-Data` in your home folder, separate from the program, so you can replace the program folder without losing anything. It is not encrypted. Set `FORENSICDESK_HOME` to keep it elsewhere, and `FORENSICDESK_PORT` if port 8765 is taken.
+Your data lives in `DFIR-Dashboard-Data` in your home folder, or in `ForensicDesk-Data` if you used the earlier version, separate from the program, so you can replace the program folder without losing anything. It is not encrypted. Set `FORENSICDESK_HOME` to keep it elsewhere, and `FORENSICDESK_PORT` if port 8765 is taken.
 
 The document shelf is the `Documents` folder inside it. Search reads their text and opens the right page. Scanned pages have no text to search. The backup file does not include them.
+
+The backup file works in both the desktop and the web version, so you can move notes, pins, links, queries and reports between them. Reports made in the web version show no file path, because a web page can't see one.
 
 ## How evidence is handled
 

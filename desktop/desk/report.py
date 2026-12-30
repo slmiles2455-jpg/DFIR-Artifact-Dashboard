@@ -6,6 +6,7 @@ from .sqltool import cell
 
 KEEP = 200
 FIELDS = [("case", "Case reference"), ("examiner", "Examiner"), ("lab", "Laboratory or agency"), ("exhibit", "Exhibit or item"), ("device", "Device, OS and app version"),
+          ("path", "Where the file came from (path in the extraction)"),
           ("question", "What is being validated"), ("tool", "Tool and version being checked"), ("tool_result", "What that tool reported"),
           ("second", "Second tool or method, with version"), ("second_result", "What the second tool or method showed"), ("test", "Test device or reference data result"),
           ("outcome", "Outcome"), ("conclusion", "Conclusion"), ("limits", "Limits and other explanations")]
@@ -52,7 +53,7 @@ def render(title, d, bar=False):
     facts += [("Re-hashed after the query", "Unchanged, all hashes match" if f["unchanged"] else "<strong>CHANGED. The file no longer matches the hashes above</strong>"),
               ("Database header", esc(". ".join("%s: %s" % x for x in f["header"].items())))]
     how = [("Queried", "Working copy with the side file applied" if f["view"] == "applied" else "Working copy of the main database file" + (" only, side file ignored" if f["side"] else "")),
-           ("Run at", esc(f["made"])), ("Engine", esc("%s, SQLite %s" % (f["engine"], f["sqlite"]) if f.get("engine") else "ForensicDesk, SQLite %s, Python %s" % (f["sqlite"], f["python"])))]
+           ("Run at", esc(f["made"])), ("Engine", esc("%s, SQLite %s" % (f["engine"], f["sqlite"]) if f.get("engine") else "DFIR Artifact Dashboard, desktop version, SQLite %s, Python %s" % (f["sqlite"], f["python"])))]
     if f.get("wal"):
         w = f["wal"]
         how.append(("With and without the side file", "%d rows with it applied, %d without. %d rows appear only with it, %d only without it." % (w["applied"], w["main"], w["n_applied"], w["n_main"])))
@@ -65,6 +66,6 @@ def render(title, d, bar=False):
 <h2>Result</h2><p>%d row%s returned%s. SHA-256 of the full CSV export: %s</p>%s<h2>Corroboration</h2>%s<h2>Conclusion</h2>%s
 <table class="k" style="margin-top:14mm"><tr><th>Signature</th><td style="height:12mm"></td><th style="width:20mm">Date</th><td></td></tr></table></body></html>""" % (
         esc(title), CSS, '<script src="/print.js" defer></script>' if bar else "", '<div id="bar"><button type="button">Print or save as PDF</button></div>' if bar else "", esc(title),
-        pick("case", "examiner", "lab", "exhibit", "device", "question"), _rows(facts), pick("tool", "tool_result"), _rows(how), esc(f["sql"].strip()),
+        pick("case", "examiner", "lab", "exhibit", "device", "path", "question"), _rows(facts), pick("tool", "tool_result"), _rows(how), esc(f["sql"].strip()),
         f["total"], "" if f["total"] == 1 else "s", ". The first %d are shown" % shown if shown < f["total"] else "", f["csv_sha256"],
         '<table class="data"><thead><tr>%s</tr></thead>%s</table>' % (head, data) if head else "", pick("second", "second_result", "test"), pick("outcome", "conclusion", "limits"))

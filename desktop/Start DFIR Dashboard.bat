@@ -1,5 +1,5 @@
 @echo off
-title ForensicDesk
+title DFIR Artifact Dashboard
 cd /d "%~dp0"
 where py >nul 2>nul && (py -3 app.py & goto end)
 where python >nul 2>nul && (python app.py & goto end)

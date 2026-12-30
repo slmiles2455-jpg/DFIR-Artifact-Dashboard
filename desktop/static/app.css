@@ -13,7 +13,7 @@ body{margin:0;display:flex;height:100vh;font:15px/1.5 "Segoe UI",system-ui,sans-
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 #side{width:196px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:16px 10px;overflow:auto}
-.brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:650;font-size:17px;padding:0 8px 16px}.brand:hover{text-decoration:none}
+.brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:650;font-size:16px;line-height:1.2;padding:0 8px 16px}.brand img{flex:none}.brand:hover{text-decoration:none}
 nav a{display:block;color:var(--sideink);padding:7px 10px;border-radius:5px;margin-bottom:1px}nav a:hover{background:#ffffff14;text-decoration:none}
 nav a.on{background:var(--tag);color:var(--tagink);font-weight:600}nav hr{border:0;border-top:1px solid #ffffff22;margin:9px 8px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
