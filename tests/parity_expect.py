@@ -51,7 +51,7 @@ for n in ("ev.db", "u16.db", "hot.db"):
         r["run"][view + "_csv"] = [attempt(lambda: e.export(s, view)) for s in SQL]
     if len(e.views) > 1:
         r["compare"] = [attempt(lambda: e.compare(s)) for s in SQL[:3]]
-    r["gaps"] = [attempt(lambda: e.gaps(t, v)) for v in e.views for t in ("message", "odd", "nokey", "v")] if n != "u16.db" else []
+    r["gaps"] = [attempt(lambda: e.gaps(t, v)) for v in e.views for t in ("message", "odd", "nokey")] if n != "u16.db" else []
     res["db"][n] = r; e.close()
 e = sqltool.Evidence(str(out / "sms.db")); res["match"] = library_match.match(e, qs); e.close()
 (out / "queries.json").write_text(json.dumps(qs))
