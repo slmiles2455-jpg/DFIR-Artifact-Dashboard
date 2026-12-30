@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="description" content="A workbench for digital forensic examiners: blog search, SQLite, timestamps, artifact library and validation reports. Evidence stays on your computer.">
+<title>DFIR Artifact Dashboard</title>
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="web.css">
+</head>
+<body>
+<aside id="side"><a class="brand" href="#/home"><img src="icon.svg" alt="" width="26" height="26">DFIR Artifact Dashboard</a><nav id="nav"></nav><label id="themes">Theme<select id="theme"></select></label></aside>
+<main><header id="top"><form id="gs"><input id="q" type="search" placeholder="Search articles, pins, notes, queries and artifacts" aria-label="Search everything" autocomplete="off"><kbd>Ctrl K</kbd></form><div id="jobbar" role="status"></div><div id="size" role="group" aria-label="Text size"><button type="button" id="smaller" title="Smaller text" aria-label="Smaller text">A−</button><button type="button" id="reset" title="Back to normal size">100%</button><button type="button" id="bigger" title="Larger text" aria-label="Larger text">A+</button></div></header><div id="view"><p class="mut">Loading the library…</p></div></main>
+<div id="toast" role="status"></div>
+<noscript>This app needs JavaScript.</noscript>
+<script src="timestamps.js"></script><script src="cards.js"></script><script type="module" src="app.js"></script>
+</body>
+</html>

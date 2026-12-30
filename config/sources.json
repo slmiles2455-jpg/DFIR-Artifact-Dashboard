@@ -1,0 +1,182 @@
+[
+  {
+    "name": "The Forensic Scooter",
+    "url": "https://theforensicscooter.com",
+    "feeds": [
+      "https://theforensicscooter.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "Photos.sqlite, iOS media"
+  },
+  {
+    "name": "North Loop Consulting",
+    "url": "https://northloopconsulting.com/blog",
+    "feeds": [
+      "https://northloopconsulting.com/f.rss",
+      "https://northloopconsulting.com/blog/f.rss"
+    ],
+    "pattern": "northloopconsulting\\.com/blog/f/[^?#]+$",
+    "focus": "iOS apps, Biome, Arsenic, Sedgwick"
+  },
+  {
+    "name": "The Binary Hick",
+    "url": "https://thebinaryhick.blog",
+    "feeds": [
+      "https://thebinaryhick.blog/feed/"
+    ],
+    "pattern": "",
+    "focus": "Android and iOS, public test images"
+  },
+  {
+    "name": "DoubleBlak",
+    "url": "https://www.doubleblak.com/blog.php",
+    "feeds": [],
+    "pattern": "text:read full article",
+    "focus": "iOS artifacts, ArtEx, testing"
+  },
+  {
+    "name": "Initialization Vectors (LEAPPs)",
+    "url": "https://abrignoni.blogspot.com",
+    "feeds": [
+      "https://abrignoni.blogspot.com/feeds/posts/default"
+    ],
+    "pattern": "",
+    "focus": "LEAPP tools, mobile artifacts"
+  },
+  {
+    "name": "Magnet Forensics",
+    "url": "https://www.magnetforensics.com/blog/",
+    "feeds": [
+      "https://www.magnetforensics.com/feed/",
+      "https://www.magnetforensics.com/blog/feed/"
+    ],
+    "pattern": "magnetforensics\\.com/blog/[^/?#]+/?$",
+    "focus": "Vendor blog, all platforms"
+  },
+  {
+    "name": "This Week in 4n6",
+    "url": "https://thisweekin4n6.com",
+    "feeds": [
+      "https://thisweekin4n6.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "Weekly round-up of everything"
+  },
+  {
+    "name": "Smarter Forensics",
+    "url": "https://smarterforensics.com",
+    "feeds": [
+      "https://smarterforensics.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "iOS and Android, mobile methodology"
+  },
+  {
+    "name": "mac4n6",
+    "url": "https://www.mac4n6.com/blog",
+    "feeds": [
+      "https://www.mac4n6.com/blog?format=rss"
+    ],
+    "pattern": "",
+    "focus": "macOS and iOS, APOLLO"
+  },
+  {
+    "name": "Stark 4N6",
+    "url": "https://www.stark4n6.com",
+    "feeds": [
+      "https://www.stark4n6.com/feeds/posts/default"
+    ],
+    "pattern": "",
+    "focus": "Android, iOS, LEAPP parsers"
+  },
+  {
+    "name": "D20 Forensics",
+    "url": "https://blog.d204n6.com",
+    "feeds": [
+      "https://blog.d204n6.com/feeds/posts/default"
+    ],
+    "pattern": "",
+    "focus": "iOS and macOS artifacts"
+  },
+  {
+    "name": "Zena Forensics",
+    "url": "https://blog.digital-forensics.it",
+    "feeds": [
+      "https://blog.digital-forensics.it/feeds/posts/default"
+    ],
+    "pattern": "",
+    "focus": "iOS acquisition and triage"
+  },
+  {
+    "name": "Cheeky4n6Monkey",
+    "url": "https://cheeky4n6monkey.blogspot.com",
+    "feeds": [
+      "https://cheeky4n6monkey.blogspot.com/feeds/posts/default"
+    ],
+    "pattern": "",
+    "focus": "Scripts, protobuf, mobile research"
+  },
+  {
+    "name": "SQL McGee",
+    "url": "https://sqlmcgee.wordpress.com",
+    "feeds": [
+      "https://sqlmcgee.wordpress.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "SQL queries for iOS databases"
+  },
+  {
+    "name": "ThinkDFIR",
+    "url": "https://thinkdfir.com",
+    "feeds": [
+      "https://thinkdfir.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "Testing and validation"
+  },
+  {
+    "name": "Elcomsoft",
+    "url": "https://blog.elcomsoft.com",
+    "feeds": [
+      "https://blog.elcomsoft.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "iOS extraction and passcodes"
+  },
+  {
+    "name": "Forensic Focus",
+    "url": "https://www.forensicfocus.com",
+    "feeds": [
+      "https://www.forensicfocus.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "News, interviews, webinars"
+  },
+  {
+    "name": "dfir.blog",
+    "url": "https://dfir.blog",
+    "feeds": [
+      "https://dfir.blog/rss/"
+    ],
+    "pattern": "",
+    "focus": "Browsers, Unfurl, Hindsight"
+  },
+  {
+    "name": "Windows Incident Response",
+    "url": "https://windowsir.blogspot.com",
+    "feeds": [
+      "https://windowsir.blogspot.com/feeds/posts/default"
+    ],
+    "pattern": "",
+    "focus": "Windows, registry, RegRipper"
+  },
+  {
+    "name": "The DFIR Report",
+    "url": "https://thedfirreport.com",
+    "feeds": [
+      "https://thedfirreport.com/feed/"
+    ],
+    "pattern": "",
+    "focus": "Intrusion case studies"
+  }
+]
